@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Connect</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10131c;color:white;font-family:Arial,sans-serif}
+header{padding:22px;text-align:center;background:#191e2b}
+header h1{color:#65d6c5;margin:0}
+header p{color:#aaa}
+main{max-width:500px;margin:35px auto;padding:20px}
+.card{background:#1b2231;padding:25px;border-radius:16px}
+input,textarea{width:100%;padding:14px;margin:9px 0;border:1px solid #384356;border-radius:8px;background:#101722;color:white}
+button{width:100%;padding:14px;margin-top:12px;background:#65d6c5;color:#10131c;border:0;border-radius:8px;font-weight:bold}
+.note{text-align:center;color:#aaa;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>Campus Connect</h1>
+<p>Connect. Share. Grow Together.</p>
+</header>
+<main>
+<div class="card">
+<h2>Welcome Students 👋</h2>
+<p>Create your student account</p>
+<input id="name" placeholder="Full Name">
+<input id="college" placeholder="College Name">
+<input id="email" type="email" placeholder="Email Address">
+<input id="password" type="password" placeholder="Password">
+<button onclick="register()">Create Account</button>
+<p class="note">Already registered? Login coming soon.</p>
+</div>
+</main>
+<script>
+function register(){
+alert("Registration connection will be added next!");
+}
+</script>
+</body>
+</html>
