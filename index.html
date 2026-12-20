@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,21 +6,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Campus Connect</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10131c;color:white;font-family:Arial,sans-serif}
-header{padding:22px;text-align:center;background:#191e2b}
+body{
+  margin:0;background:#10131c;color:white;
+  font-family:Arial,sans-serif
+}
+header{
+  padding:18px;text-align:center;
+  background:#191e2b;position:sticky;top:0;z-index:5
+}
 header h1{color:#65d6c5;margin:0}
-header p{color:#aaa}
-main{max-width:430px;margin:35px auto;padding:20px}
-.card{background:#1b2231;padding:25px;border-radius:16px}
-input{width:100%;padding:14px;margin:9px 0;border:1px solid #384356;border-radius:8px;background:#101722;color:white}
-button{width:100%;padding:14px;margin-top:12px;background:#65d6c5;color:#10131c;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
-.switch{text-align:center;color:#65d6c5;cursor:pointer;margin-top:18px}
-.note{text-align:center;color:#aaa;font-size:13px}
+header p{color:#aaa;margin:6px}
+main{max-width:500px;margin:20px auto;padding:15px}
+.card{
+  background:#1b2231;padding:20px;
+  border-radius:15px;margin-bottom:18px
+}
+input,textarea{
+  width:100%;padding:13px;margin:8px 0;
+  border:1px solid #384356;border-radius:8px;
+  background:#101722;color:white
+}
+button{
+  width:100%;padding:13px;margin-top:10px;
+  background:#65d6c5;color:#10131c;
+  border:0;border-radius:8px;font-weight:bold
+}
+button:disabled{opacity:.5}
+.switch{text-align:center;color:#65d6c5;cursor:pointer}
+.note{color:#aaa;font-size:13px}
 .hidden{display:none}
+.post-media{
+  width:100%;max-height:450px;object-fit:contain;
+  border-radius:10px;margin-top:10px;background:#10131c
+}
+.post-card{background:#1b2231;padding:16px;
+  border-radius:14px;margin:15px 0}
+.post-date{color:#aaa;font-size:12px}
 </style>
 </head>
+
 <body>
 <header>
 <h1>Campus Connect</h1>
@@ -27,7 +55,9 @@ button{width:100%;padding:14px;margin-top:12px;background:#65d6c5;color:#10131c;
 </header>
 
 <main>
-<div class="card">
+
+<!-- LOGIN AND SIGNUP -->
+<div class="card" id="authCard">
 <h2 id="heading">Welcome Students 👋</h2>
 <p id="subheading">Create your student account</p>
 
@@ -40,20 +70,57 @@ button{width:100%;padding:14px;margin-top:12px;background:#65d6c5;color:#10131c;
 <input id="password" type="password" placeholder="Password">
 
 <button id="actionButton" onclick="submitForm()">Create Account</button>
-<p class="switch" onclick="toggleMode()" id="switchText">Already have an account? Login</p>
+<p class="switch" onclick="toggleMode()" id="switchText">
+Already have an account? Login
+</p>
 <p class="note" id="message"></p>
 </div>
 
-<div class="card hidden" id="dashboard">
+<!-- HOME FEED -->
+<div id="dashboard" class="hidden">
+
+<div class="card">
 <h2>Welcome to Campus Connect 🎉</h2>
-<p id="userEmail"></p>
-<p>Your student account is active.</p>
+<p id="userEmail" class="note"></p>
 <button onclick="logout()">Logout</button>
+</div>
+
+<!-- CREATE POST -->
+<div class="card">
+<h3>Create a Post ✨</h3>
+
+<textarea id="caption" rows="3"
+placeholder="What's happening on campus?"></textarea>
+
+<label class="note">Choose a photo or video</label>
+<input id="mediaFile" type="file"
+accept="image/*,video/mp4,video/webm">
+
+<p class="note">
+Videos must be 60 seconds or shorter.
+</p>
+
+<button id="postButton" onclick="createPost()">
+Share Post
+</button>
+
+<p id="postMessage" class="note"></p>
+</div>
+
+<!-- POSTS -->
+<h2>Latest Posts</h2>
+<div id="feed">
+<p class="note">Loading posts...</p>
+</div>
+
 </div>
 </main>
 
 <script>
-const SUPABASE_URL = "https://ftpszbkxdbtubvxayyaw.supabase.co";
+const SUPABASE_URL =
+"https://ftpszbkxdbtubvxayyaw.supabase.co";
+
+// Paste the SAME publishable key from your old code here.
 const SUPABASE_KEY = "sb_publishable_PCJLi2g7ALDUYVFW_Id3Xg_K-sstiT_";
 
 const supabaseClient = window.supabase.createClient(
@@ -65,11 +132,23 @@ let signupMode = true;
 
 function toggleMode(){
   signupMode = !signupMode;
-  document.getElementById("signupFields").classList.toggle("hidden",!signupMode);
-  document.getElementById("heading").textContent = signupMode ? "Welcome Students 👋" : "Welcome Back 👋";
-  document.getElementById("subheading").textContent = signupMode ? "Create your student account" : "Login to your account";
-  document.getElementById("actionButton").textContent = signupMode ? "Create Account" : "Login";
-  document.getElementById("switchText").textContent = signupMode ? "Already have an account? Login" : "New student? Create Account";
+
+  document.getElementById("signupFields")
+    .classList.toggle("hidden",!signupMode);
+
+  document.getElementById("heading").textContent =
+    signupMode ? "Welcome Students 👋" : "Welcome Back 👋";
+
+  document.getElementById("subheading").textContent =
+    signupMode ? "Create your student account" : "Login to your account";
+
+  document.getElementById("actionButton").textContent =
+    signupMode ? "Create Account" : "Login";
+
+  document.getElementById("switchText").textContent =
+    signupMode ? "Already have an account? Login" :
+    "New student? Create Account";
+
   document.getElementById("message").textContent = "";
 }
 
@@ -77,76 +156,279 @@ async function submitForm(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const message = document.getElementById("message");
+  const button = document.getElementById("actionButton");
 
   if(!email || !password){
-    message.textContent = "Please enter email and password.";
+    message.textContent = "Enter email and password.";
     return;
   }
 
-  document.getElementById("actionButton").disabled = true;
-
+  button.disabled = true;
   let result;
 
-  if(signupMode){
-    const name = document.getElementById("name").value.trim();
-    const college = document.getElementById("college").value.trim();
+  try{
+    if(signupMode){
+      const name = document.getElementById("name").value.trim();
+      const college = document.getElementById("college").value.trim();
 
-    if(!name || !college){
-      message.textContent = "Please enter your name and college.";
-      document.getElementById("actionButton").disabled = false;
+      if(!name || !college){
+        message.textContent = "Enter your name and college.";
+        button.disabled = false;
+        return;
+      }
+
+      result = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options:{
+          data:{
+            full_name:name,
+            college_name:college
+          }
+        }
+      });
+    }else{
+      result = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+    }
+
+    if(result.error) throw result.error;
+
+    if(signupMode && !result.data.session){
+      message.textContent =
+        "Please check your email and confirm your account.";
       return;
     }
 
-    result = await supabaseClient.auth.signUp({
-      email,
-      password,
-      options:{
-        data:{
-          full_name:name,
-          college_name:college
-        }
-      }
-    });
-  }else{
-    result = await supabaseClient.auth.signInWithPassword({
-      email,
-      password
-    });
+    if(result.data.session){
+      await showDashboard(result.data.user);
+    }
+
+  }catch(error){
+    message.textContent = error.message;
+  }finally{
+    button.disabled = false;
   }
-
-  document.getElementById("actionButton").disabled = false;
-
-  if(result.error){
-    message.textContent = result.error.message;
-    return;
-  }
-
-  if(signupMode && !result.data.session){
-    message.textContent = "Please check your email and confirm your account.";
-    return;
-  }
-
-  showDashboard(result.data.user);
 }
 
-function showDashboard(user){
-  document.querySelector(".card").classList.add("hidden");
+async function showDashboard(user){
+  document.getElementById("authCard").classList.add("hidden");
   document.getElementById("dashboard").classList.remove("hidden");
   document.getElementById("userEmail").textContent = user.email;
+  await loadPosts();
 }
 
 async function logout(){
-  await supabaseClient.auth.signOut();
+  const {error} = await supabaseClient.auth.signOut();
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
   document.getElementById("dashboard").classList.add("hidden");
-  document.querySelector(".card").classList.remove("hidden");
+  document.getElementById("authCard").classList.remove("hidden");
   document.getElementById("email").value = "";
   document.getElementById("password").value = "";
 }
 
 async function checkSession(){
-  const {data} = await supabaseClient.auth.getSession();
+  const {data,error} = await supabaseClient.auth.getSession();
+
+  if(error){
+    console.error(error.message);
+    return;
+  }
+
   if(data.session){
-    showDashboard(data.session.user);
+    await showDashboard(data.session.user);
+  }
+}
+
+function checkVideoDuration(file){
+  return new Promise((resolve,reject)=>{
+    const video = document.createElement("video");
+    const url = URL.createObjectURL(file);
+
+    video.preload = "metadata";
+
+    video.onloadedmetadata = ()=>{
+      const duration = video.duration;
+      URL.revokeObjectURL(url);
+
+      if(!Number.isFinite(duration)){
+        reject(new Error("Could not read video duration."));
+      }else if(duration > 60){
+        reject(new Error("Video must be 60 seconds or shorter."));
+      }else{
+        resolve(Math.ceil(duration));
+      }
+    };
+
+    video.onerror = ()=>{
+      URL.revokeObjectURL(url);
+      reject(new Error("Could not read this video file."));
+    };
+
+    video.src = url;
+  });
+}
+
+async function createPost(){
+  const button = document.getElementById("postButton");
+  const message = document.getElementById("postMessage");
+  const caption = document.getElementById("caption").value.trim();
+  const file = document.getElementById("mediaFile").files[0];
+
+  if(!caption && !file){
+    message.textContent = "Write a caption or choose a photo/video.";
+    return;
+  }
+
+  if(caption.length > 2000){
+    message.textContent = "Caption is too long.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Sharing your post...";
+
+  let mediaPath = null;
+  let mediaType = null;
+  let duration = null;
+
+  try{
+    const {data:sessionData,error:sessionError} =
+      await supabaseClient.auth.getSession();
+
+    if(sessionError) throw sessionError;
+
+    const user = sessionData.session?.user;
+
+    if(!user) throw new Error("Please login again.");
+
+    if(file){
+      if(file.type.startsWith("image/")){
+        mediaType = "image";
+      }else if(file.type.startsWith("video/")){
+        mediaType = "video";
+        duration = await checkVideoDuration(file);
+      }else{
+        throw new Error("Choose a supported image or video.");
+      }
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      mediaPath = user.id + "/" + Date.now() + "_" + safeName;
+
+      const {error:uploadError} =
+        await supabaseClient.storage
+          .from("campus-media")
+          .upload(mediaPath,file,{
+            upsert:false,
+            contentType:file.type
+          });
+
+      if(uploadError) throw uploadError;
+    }
+
+    const {error:postError} =
+      await supabaseClient.from("posts").insert({
+        user_id:user.id,
+        content:caption || null,
+        media_path:mediaPath,
+        media_type:mediaType,
+        duration_seconds:duration
+      });
+
+    if(postError){
+      if(mediaPath){
+        await supabaseClient.storage
+          .from("campus-media").remove([mediaPath]);
+      }
+      throw postError;
+    }
+
+    document.getElementById("caption").value = "";
+    document.getElementById("mediaFile").value = "";
+    message.textContent = "Post shared successfully!";
+
+    await loadPosts();
+
+  }catch(error){
+    message.textContent = error.message;
+  }finally{
+    button.disabled = false;
+  }
+}
+
+async function loadPosts(){
+  const feed = document.getElementById("feed");
+  feed.textContent = "Loading posts...";
+
+  try{
+    const {data:posts,error} = await supabaseClient
+      .from("posts")
+      .select("*")
+      .order("created_at",{ascending:false})
+      .limit(30);
+
+    if(error) throw error;
+
+    feed.replaceChildren();
+
+    if(!posts || posts.length === 0){
+      feed.textContent = "No posts yet. Be the first to share!";
+      return;
+    }
+
+    for(const post of posts){
+      const card = document.createElement("div");
+      card.className = "post-card";
+
+      const author = document.createElement("p");
+      author.textContent = "Campus Connect Student";
+      card.appendChild(author);
+
+      if(post.content){
+        const caption = document.createElement("p");
+        caption.textContent = post.content;
+        card.appendChild(caption);
+      }
+
+      if(post.media_path){
+        const {data,error} = await supabaseClient.storage
+          .from("campus-media")
+          .createSignedUrl(post.media_path,3600);
+
+        if(error) throw error;
+
+        if(post.media_type === "video"){
+          const video = document.createElement("video");
+          video.src = data.signedUrl;
+          video.controls = true;
+          video.className = "post-media";
+          card.appendChild(video);
+        }else if(post.media_type === "image"){
+          const img = document.createElement("img");
+          img.src = data.signedUrl;
+          img.alt = "Student post";
+          img.className = "post-media";
+          card.appendChild(img);
+        }
+      }
+
+      const date = document.createElement("p");
+      date.className = "post-date";
+      date.textContent = new Date(post.created_at).toLocaleString();
+      card.appendChild(date);
+
+      feed.appendChild(card);
+    }
+
+  }catch(error){
+    feed.textContent = "Could not load posts: " + error.message;
   }
 }
 
