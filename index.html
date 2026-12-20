@@ -4,17 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Campus Connect</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10131c;color:white;font-family:Arial,sans-serif}
 header{padding:22px;text-align:center;background:#191e2b}
 header h1{color:#65d6c5;margin:0}
 header p{color:#aaa}
-main{max-width:500px;margin:35px auto;padding:20px}
+main{max-width:430px;margin:35px auto;padding:20px}
 .card{background:#1b2231;padding:25px;border-radius:16px}
-input,textarea{width:100%;padding:14px;margin:9px 0;border:1px solid #384356;border-radius:8px;background:#101722;color:white}
-button{width:100%;padding:14px;margin-top:12px;background:#65d6c5;color:#10131c;border:0;border-radius:8px;font-weight:bold}
+input{width:100%;padding:14px;margin:9px 0;border:1px solid #384356;border-radius:8px;background:#101722;color:white}
+button{width:100%;padding:14px;margin-top:12px;background:#65d6c5;color:#10131c;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.switch{text-align:center;color:#65d6c5;cursor:pointer;margin-top:18px}
 .note{text-align:center;color:#aaa;font-size:13px}
+.hidden{display:none}
 </style>
 </head>
 <body>
@@ -22,56 +25,132 @@ button{width:100%;padding:14px;margin-top:12px;background:#65d6c5;color:#10131c;
 <h1>Campus Connect</h1>
 <p>Connect. Share. Grow Together.</p>
 </header>
+
 <main>
 <div class="card">
-<h2>Welcome Students 👋</h2>
-<p>Create your student account</p>
+<h2 id="heading">Welcome Students 👋</h2>
+<p id="subheading">Create your student account</p>
+
+<div id="signupFields">
 <input id="name" placeholder="Full Name">
 <input id="college" placeholder="College Name">
+</div>
+
 <input id="email" type="email" placeholder="Email Address">
 <input id="password" type="password" placeholder="Password">
-<button onclick="register()">Create Account</button>
-<p class="note">Already registered? Login coming soon.</p>
+
+<button id="actionButton" onclick="submitForm()">Create Account</button>
+<p class="switch" onclick="toggleMode()" id="switchText">Already have an account? Login</p>
+<p class="note" id="message"></p>
+</div>
+
+<div class="card hidden" id="dashboard">
+<h2>Welcome to Campus Connect 🎉</h2>
+<p id="userEmail"></p>
+<p>Your student account is active.</p>
+<button onclick="logout()">Logout</button>
 </div>
 </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>const SUPABASE_URL = "https://ftpszbkxdbtubvxayyaw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_PCJLi2g7ALDUYVFW_Id3Xg_K-sstiT_
-";
+
+<script>
+const SUPABASE_URL = "https://ftpszbkxdbtubvxayyaw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_PCJLi2g7ALDUYVFW_Id3Xg_K-sstiT_";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
-async function register() {
-  const name = document.getElementById("name").value.trim();
-  const college = document.getElementById("college").value.trim();
+let signupMode = true;
+
+function toggleMode(){
+  signupMode = !signupMode;
+  document.getElementById("signupFields").classList.toggle("hidden",!signupMode);
+  document.getElementById("heading").textContent = signupMode ? "Welcome Students 👋" : "Welcome Back 👋";
+  document.getElementById("subheading").textContent = signupMode ? "Create your student account" : "Login to your account";
+  document.getElementById("actionButton").textContent = signupMode ? "Create Account" : "Login";
+  document.getElementById("switchText").textContent = signupMode ? "Already have an account? Login" : "New student? Create Account";
+  document.getElementById("message").textContent = "";
+}
+
+async function submitForm(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
 
-  if (!name || !college || !email || !password) {
-    alert("Please fill all fields.");
+  if(!email || !password){
+    message.textContent = "Please enter email and password.";
     return;
   }
 
-  const { error } = await supabaseClient.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        full_name: name,
-        college_name: college
-      }
-    }
-  });
+  document.getElementById("actionButton").disabled = true;
 
-  if (error) {
-    alert(error.message);
-  } else {
-    alert("Please check your email to confirm your account.");
+  let result;
+
+  if(signupMode){
+    const name = document.getElementById("name").value.trim();
+    const college = document.getElementById("college").value.trim();
+
+    if(!name || !college){
+      message.textContent = "Please enter your name and college.";
+      document.getElementById("actionButton").disabled = false;
+      return;
+    }
+
+    result = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options:{
+        data:{
+          full_name:name,
+          college_name:college
+        }
+      }
+    });
+  }else{
+    result = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+  }
+
+  document.getElementById("actionButton").disabled = false;
+
+  if(result.error){
+    message.textContent = result.error.message;
+    return;
+  }
+
+  if(signupMode && !result.data.session){
+    message.textContent = "Please check your email and confirm your account.";
+    return;
+  }
+
+  showDashboard(result.data.user);
+}
+
+function showDashboard(user){
+  document.querySelector(".card").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("userEmail").textContent = user.email;
+}
+
+async function logout(){
+  await supabaseClient.auth.signOut();
+  document.getElementById("dashboard").classList.add("hidden");
+  document.querySelector(".card").classList.remove("hidden");
+  document.getElementById("email").value = "";
+  document.getElementById("password").value = "";
+}
+
+async function checkSession(){
+  const {data} = await supabaseClient.auth.getSession();
+  if(data.session){
+    showDashboard(data.session.user);
   }
 }
+
+checkSession();
 </script>
 </body>
 </html>
