@@ -34,9 +34,43 @@ button{width:100%;padding:14px;margin-top:12px;background:#65d6c5;color:#10131c;
 <p class="note">Already registered? Login coming soon.</p>
 </div>
 </main>
-<script>
-function register(){
-alert("Registration connection will be added next!");
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>const SUPABASE_URL = "https://ftpszbkxdbtubvxayyaw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_PCJLi2g7ALDUYVFW_Id3Xg_K-sstiT_
+";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function register() {
+  const name = document.getElementById("name").value.trim();
+  const college = document.getElementById("college").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!name || !college || !email || !password) {
+    alert("Please fill all fields.");
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        full_name: name,
+        college_name: college
+      }
+    }
+  });
+
+  if (error) {
+    alert(error.message);
+  } else {
+    alert("Please check your email to confirm your account.");
+  }
 }
 </script>
 </body>
